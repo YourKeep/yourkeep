@@ -1,0 +1,37 @@
+[
+  {
+    "name": "basic-2-of-3",
+    "version": "1.0.0",
+    "inputs": {
+      "recovery_phrase": "scrub hover drive theme fossil estate ordinary near focus carbon gadget dirt clip seminar domain dose minor video quiz snap better oblige glue brand",
+      "plaintext_utf8": "YourKeep test vector payload content. Very secret!",
+      "plaintext_hex": "596f75724b656570207465737420766563746f72207061796c6f616420636f6e74656e742e20566572792073656372657421"
+    },
+    "parameters": {
+      "threshold": 2,
+      "total_fragments": 3
+    },
+    "fragment_set_id": "d7500220-d5db-4d2b-91a9-878c75f14b52",
+    "fragments": [
+      {
+        "index": 0,
+        "filename": "fragment-0.bin",
+        "payload_hex": "594b465247317a00000001001058a51ea9ae5f4610b3e92c9277f2be49105cb3345d5a6f486c880e0ae551800fd510d7500220d5db4d2b91a9878c75f14b52000302910100d70d3dd3ff78471a09d60ed03a2d0cbe887c3ff161e9581d632bbce963db3099e4df05f13cc9b4c73be105454dfd799f40f6f691b8d13929019e66622a3c761a010000000000000100105cb3345d5a6f486c880e0ae551800fd583b987c8fcab91987e416f0f44982875b5c8773411dd4188ed8ecad985ed249911fa92ed1913abee0211ed88427d6009920161dfe51fe8a6aba38de1ea996fd281bb23658dd5bbee753b0449ac7eb5849dbe54ac74ffbf9390c32eeacaad2e2182efa5814e6ed543b0d2f9ea22fc5edf789520e58792"
+      },
+      {
+        "index": 1,
+        "filename": "fragment-1.bin",
+        "payload_hex": "594b465247317a00000001001058a51ea9ae5f4610b3e92c9277f2be49105cb3345d5a6f486c880e0ae551800fd510d7500220d5db4d2b91a9878c75f14b52010302910100d70d3dd3ff78471a09d60ed03a2d0cbe887c3ff161e9581d632bbce963db30828af939a1fcb1fa0f817b7f27ba8a997bba64934aa135690bfa7099712d87a3a77c2c5cfdf3bd17f705ef38ea3e2dfefc06fe94044ab2eb315c3e56af3ae4d145ce9c1bb58ef0475c7cdf747936b5b0c013ddf92876f68d6797b49a4a185c23072d40a611d961cb5b0736a951cd429142449bdcf153352cabbef524499316185a23d678a0ce47837b9e84f42c66fe9cc62bd043d27984a79bb8f7d0fbd33ffefce75f04991d7edcfc584faa87103cea4a"
+      },
+      {
+        "index": 2,
+        "filename": "fragment-2.bin",
+        "payload_hex": "594b465247317a00000001001058a51ea9ae5f4610b3e92c9277f2be49105cb3345d5a6f486c880e0ae551800fd510d7500220d5db4d2b91a9878c75f14b52020302910100d70d3dd3ff78471a09d60ed03a2d0cbe887c3ff161e9581d632bbce963db3090605b7bddf286b5c2d4ee744d5ba80e3efb88d1e078db1bce21a2487d6d3a767dfb58b8e7fb672ef00af3940120bd0f54d455b01a8a4b38ffa91e3495e090a66a2f90b4b4b0ec420d803c2ab7f52b4ee7e522c5dfaf8795e45fc31a879b926d3bbaaf571185474d31ae77e4a124f80da5addc45072c547bfdd09cd6425e83bad6969e6f108d55f274e3844f873008b98d8a152be1803610c11f9026c749e03357b17bc5442cdfc3fc52e2c1b1404a5d3f"
+      }
+    ],
+    "expected_output": {
+      "plaintext_utf8": "YourKeep test vector payload content. Very secret!",
+      "plaintext_hex": "596f75724b656570207465737420766563746f72207061796c6f616420636f6e74656e742e20566572792073656372657421"
+    }
+  }
+]
