@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.0] - 2026-08-12
+
+### Added
+- **Split Mode Specification (Format 1.1)**: Formal definition of `SplitObject` for redundancy-only Reed-Solomon sharding without encryption, requiring no recovery words.
+- **Recovery State Machine**: Formal rules for distinguishing `ProtectedV1` (1.0), `SplitV1` (1.1), and unknown versions (`UnsupportedFormat`).
+- **Clean Error Semantics**: Normative guidance distinguishing genuine data corruption from unsupported future protocol versions.
+
+---
+
 ## [1.0.0] - 2026-07-16
 
 ### Added

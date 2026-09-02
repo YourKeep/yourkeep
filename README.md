@@ -1,128 +1,105 @@
-# YourKeep
+# YourKeep Protocol
 
-> Local-first encrypted backup with an open cryptographic protocol.
+**An open file format for recoverable, k-of-n file protection.**
 
-[![Protocol](https://img.shields.io/badge/Protocol-v1.0.0-emerald)](protocol/SPECIFICATION.md)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
+YourKeep transforms a file locally into independently stored fragments. Recovery requires any `k` valid fragments out of `n`; no YourKeep account or server is part of the protocol.
 
-YourKeep is an open cryptographic protocol for protecting high-value secrets.
+[Protocol specification](protocol/SPECIFICATION.md) · [Published test vector](test-vectors/vectors.json) · [Security model](docs/SECURITY_MODEL.md) · [Threat model](docs/THREAT_MODEL.md) · [Security policy](SECURITY.md)
 
-Rather than depending on proprietary applications, cloud services, or specialized hardware, YourKeep encrypts data locally, splits it into redundant fragments, and publishes the complete protocol required to recover those fragments.
+> **k-of-n means Reed–Solomon erasure coding, not Shamir secret sharing.** Protect mode encrypts the object before erasure coding; Split mode does not encrypt it.
 
-The protocol is public.
+## Protocol at a glance
 
-The implementation is replaceable.
-
-Your data remains recoverable.
-
----
-
-# Why
-
-Digital secrets often outlive software.
-
-Applications are discontinued.
-
-Operating systems become obsolete.
-
-Cloud services disappear.
-
-Backups are only valuable if they remain recoverable decades into the future.
-
-YourKeep solves this problem by making the **protocol**, rather than any individual application, the long-term foundation.
-
-Anyone can implement the protocol.
-
-Anyone can verify an implementation.
-
-Anyone can recover their own data.
-
----
-
-# Protocol as the Product
-
-Applications come and go.
-
-Protocols endure.
-
-This repository contains the complete specification required to build compatible backup and recovery software.
-
-Because the protocol is fully documented, implementations can be developed by:
-
-- the YourKeep project
-- independent developers
-- organizations
-- future software ecosystems
-- AI-assisted code generation
-
-No single application is required for long-term recovery.
-
----
-
-# Repository Structure
+### Protect — format 1.0
 
 ```text
-yourkeep/
-├── protocol/          # Protocol specification
-├── docs/              # Design and security documentation
-├── prompts/           # AI implementation prompts
-├── test-vectors/      # Official protocol test vectors
-├── README.md
-├── LICENSE
-├── SECURITY.md
-├── CONTRIBUTING.md
-└── CODE_OF_CONDUCT.md
+file
+  → XChaCha20-Poly1305 authenticated encryption
+  → Reed–Solomon k-of-n encoding
+  → n fragments
+
+any k valid fragments + 24-word recovery phrase
+  → reconstruct encrypted object
+  → authenticate and decrypt
+  → original file
 ```
 
----
+Protect provides confidentiality, integrity, and redundancy. Operational keys are derived from a randomly generated 24-word recovery phrase with HKDF-SHA256. File contents and recovery metadata are encrypted before sharding.
 
-# Design Principles
+### Split — format 1.1
 
-- Local-first
-- Open protocol
-- Stateless architecture
-- No server dependency
-- No account requirement
-- Long-term compatibility
-- Cryptographically verifiable
-- Implementation independent
+```text
+file
+  → plaintext protocol envelope
+  → Reed–Solomon k-of-n encoding
+  → n fragments
 
----
+any k valid fragments
+  → reconstruct envelope
+  → verify checksum
+  → original file
+```
 
-# Long-Term Recovery
+Split provides redundancy and corruption detection, **not confidentiality**. It uses no encryption and no recovery phrase.
 
-Even if the original application no longer exists, recovery remains possible.
+The normative field definitions, serialization rules, key-derivation labels, authenticated-data values, fragment layout, and version dispatch rules are in the [protocol specification](protocol/SPECIFICATION.md).
 
-The published specification contains everything required to build a compatible implementation.
+## Start here for review
 
-Modern AI systems can also generate protocol-compatible recovery tools directly from the published specification.
+| Review target | Source |
+| --- | --- |
+| Binary formats and algorithms | [Protocol specification](protocol/SPECIFICATION.md) |
+| Interoperability fixture | [Test-vector documentation](test-vectors/README.md) and [JSON vector](test-vectors/vectors.json) |
+| Security assumptions and limits | [Security model](docs/SECURITY_MODEL.md) and [threat model](docs/THREAT_MODEL.md) |
+| Compatibility guarantees | [Compatibility rules](protocol/COMPATIBILITY.md) and [versioning policy](protocol/VERSIONING.md) |
+| Vulnerability reporting | [Security policy](SECURITY.md) |
 
-Official test vectors allow every implementation to verify protocol compliance before recovering real data.
+The current JSON fixture contains one Protect 1.0, 2-of-3 vector. Split 1.1 does not yet have a published vector. This repository does not currently provide an independent recovery CLI or additional language implementations.
 
----
+## Publication scope
 
-# Documentation
+Public and reviewable in this repository:
 
-- [Protocol Specification](protocol/SPECIFICATION.md)
-- [Versioning Policy](protocol/VERSIONING.md)
-- [Compatibility Rules](protocol/COMPATIBILITY.md)
+- the normative protocol specification and compatibility rules in this repository;
+- the security model and threat model;
+- the published Protect interoperability fixture.
 
-- [Architectural Design](docs/DESIGN.md)
-- [Security Model](docs/SECURITY_MODEL.md)
-- [Threat Model](docs/THREAT_MODEL.md)
-- [Glossary](docs/GLOSSARY.md)
-- [FAQ](docs/FAQ.md)
+Not published in this repository:
 
-- [AI System Prompt](prompts/system-prompt.md)
-- [Generate Implementation](prompts/generate-implementation.md)
-- [Generate Recovery CLI](prompts/generate-recovery-cli.md)
+- the official application, UI, product layer, and platform packaging;
+- an independent recovery CLI;
+- complete test-vector coverage for every published format.
 
-- [Test Vectors](test-vectors/README.md)
+This repository makes the file format and its security assumptions independently reviewable. It does not claim that the official application or its UI is open source.
 
----
+## Independent recovery
 
-# License
+A fragment set is self-describing: its headers carry the format version, set identity, shard index, total count, threshold, lengths, and BLAKE3 checksums. A compatible implementation can therefore group and validate fragments, reconstruct the serialized object from any `k` valid shards, and recover the original file according to its format version.
 
-Licensed under the Apache License 2.0.
+Recovery does not require:
 
-See [LICENSE](LICENSE) for details.
+- a YourKeep account;
+- a YourKeep server or network connection;
+- an active subscription;
+- access to an app store;
+- the continued operation of the YourKeep service.
+
+Protect recovery still requires the correct 24-word recovery phrase. Split fragments contain unencrypted file data and must be stored accordingly.
+
+## Repository contents
+
+```text
+protocol/       normative specification, compatibility, and versioning
+docs/           design, security model, threat model, glossary, and FAQ
+test-vectors/   published interoperability fixture
+prompts/        optional implementation aids; not normative
+examples/       reserved placeholders; no implementations are published here yet
+```
+
+The files under `prompts/` are optional aids. They are not part of the protocol, are not evidence of conformance, and must not replace review of the specification and published test data.
+
+## Status
+
+Protocol 1.1 documents Protect 1.0 and Split 1.1. This project has not claimed a third-party security audit. Review findings and independently reproduced test results are welcome through [issues](https://github.com/YourKeep/yourkeep/issues) and the process described in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Licensed under the [Apache License 2.0](LICENSE).
