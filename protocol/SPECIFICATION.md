@@ -1,4 +1,4 @@
-# YourKeep Protocol Specification (v1.1.0)
+# YourKeep Protocol Specification (v1.1.1)
 
 This document defines the normative specification of the YourKeep cryptographic protocol, matching the reference engine implementation.
 
@@ -26,18 +26,21 @@ Input File ➔ SplitObject (Plaintext Envelope) ➔ Reed-Solomon Split ➔ Postc
 
 ### 2.1 Reed-Solomon Erasure Coding
 Unlike traditional secret sharing (which duplicates the full ciphertext size into every share), YourKeep uses **Reed-Solomon Erasure Coding** over **GF(2⁸)** with primitive polynomial:
-\[p(x) = x^8 + x^4 + x^3 + x + 1 \quad (\text{hex: } \texttt{0x11D})\]
+\[p(x) = x^8 + x^4 + x^3 + x^2 + 1 \quad (\text{hex: } \texttt{0x11D})\]
 
 - A serialized object payload of size $S$ is prepended with an 8-byte little-endian length prefix and padded to a multiple of threshold $T$.
 - The data is split into $T$ data shards and $P = N - T$ parity shards.
 - The size of each shard is approximately $(S + 8) / T$, making the storage overhead optimal for large documents or media.
 - Reassembling any $T$ out of $N$ valid shards deterministically recovers the original object payload.
+- The first $T$ shards are the data shards (the padded, length-prefixed object, in order); the remaining $P$ are parity. The encoding matrix is the systematic Vandermonde-derived matrix used by Backblaze's JavaReedSolomon and by the Rust crate `reed-solomon-erasure` (`galois_8`). Implementations that build their own matrix must reproduce it exactly; the test vectors check this.
+- After reconstruction, the first 8 bytes (little-endian `u64`) give the object length; bytes after the object are padding and are discarded.
 
 ### 2.2 Key Derivation (HKDF-SHA256, Format 1.0 only)
 For Format 1.0 (Protected), all operational keys are derived from a 24-word recovery phrase seed using HKDF-SHA256:
-- **Seed**: Generated from the 24-word BIP-39 compatible phrase.
-- **Wrapping Key** ($K_{\text{wrap}}$): Derived using HKDF-Expand with info `b"yourkeep:v1:file-key-wrap"`.
-- **Metadata Key** ($K_{\text{meta}}$): Derived using HKDF-Expand with info `b"yourkeep:v1:recovery-metadata"`.
+- **Seed**: the standard 64-byte BIP-39 seed of the 24-word English phrase with an **empty passphrase** (PBKDF2-HMAC-SHA512, 2048 iterations, salt `"mnemonic"`). The mnemonic is the 24 English words in lowercase, joined by single spaces.
+- **HKDF**: HKDF-SHA256 with salt `b"yourkeep:v1"` and the 64-byte seed as input key material; each key is a 32-byte HKDF-Expand output.
+- **Wrapping Key** ($K_{\text{wrap}}$): info `b"yourkeep:v1:file-key-wrap"`.
+- **Metadata Key** ($K_{\text{meta}}$): info `b"yourkeep:v1:recovery-metadata"`.
 
 ### 2.3 Symmetrical Encryption (XChaCha20-Poly1305, Format 1.0 only)
 Format 1.0 uses XChaCha20-Poly1305 AEAD with a 24-byte random nonce and a 16-byte Poly1305 authentication tag.

@@ -1,3 +1,6 @@
 # Ignore macOS system files
 .DS_Store
 **/.DS_Store
+
+# Rust build output
+recover/target/

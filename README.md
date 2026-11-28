@@ -4,7 +4,7 @@
 
 YourKeep transforms a file locally into independently stored fragments. Recovery requires any `k` valid fragments out of `n`; no YourKeep account or server is part of the protocol.
 
-[Protocol specification](protocol/SPECIFICATION.md) · [Published test vector](test-vectors/vectors.json) · [Security model](docs/SECURITY_MODEL.md) · [Threat model](docs/THREAT_MODEL.md) · [Security policy](SECURITY.md)
+[Protocol specification](protocol/SPECIFICATION.md) · [Recovery tool](recover/README.md) · [Test vectors](test-vectors/vectors.json) · [Security model](docs/SECURITY_MODEL.md) · [Threat model](docs/THREAT_MODEL.md) · [Security policy](SECURITY.md)
 
 > **k-of-n means Reed–Solomon erasure coding, not Shamir secret sharing.** Protect mode encrypts the object before erasure coding; Split mode does not encrypt it.
 
@@ -49,28 +49,28 @@ The normative field definitions, serialization rules, key-derivation labels, aut
 | Review target | Source |
 | --- | --- |
 | Binary formats and algorithms | [Protocol specification](protocol/SPECIFICATION.md) |
-| Interoperability fixture | [Test-vector documentation](test-vectors/README.md) and [JSON vector](test-vectors/vectors.json) |
+| Interoperability fixtures | [Test-vector documentation](test-vectors/README.md) and [JSON vectors](test-vectors/vectors.json) |
+| Independent recovery implementation | [`recover/`](recover/README.md) |
 | Security assumptions and limits | [Security model](docs/SECURITY_MODEL.md) and [threat model](docs/THREAT_MODEL.md) |
 | Compatibility guarantees | [Compatibility rules](protocol/COMPATIBILITY.md) and [versioning policy](protocol/VERSIONING.md) |
 | Vulnerability reporting | [Security policy](SECURITY.md) |
 
-The current JSON fixture contains one Protect 1.0, 2-of-3 vector. Split 1.1 does not yet have a published vector. This repository does not currently provide an independent recovery CLI or additional language implementations.
+The JSON fixtures contain six vectors: four Protect 1.0 (2-of-3, 3-of-5 with a Unicode file name, 6-of-10 binary, and a ZIP bundle) and two Split 1.1 (2-of-3 and 6-of-10). [`recover/`](recover/README.md) is an independent recovery tool written from the specification; it shares no code with the YourKeep apps and is checked against every vector on each change.
 
 ## Publication scope
 
 Public and reviewable in this repository:
 
-- the normative protocol specification and compatibility rules in this repository;
+- the normative protocol specification and compatibility rules;
 - the security model and threat model;
-- the published Protect interoperability fixture.
+- test vectors for Protect 1.0 and Split 1.1;
+- `yourkeep-recover`, an independent, open-source recovery tool (read-only: it recovers fragments, it does not create them).
 
 Not published in this repository:
 
-- the official application, UI, product layer, and platform packaging;
-- an independent recovery CLI;
-- complete test-vector coverage for every published format.
+- the official applications, their UI, product layer, and platform packaging.
 
-This repository makes the file format and its security assumptions independently reviewable. It does not claim that the official application or its UI is open source.
+This repository makes the file format, its security assumptions, and recovery independently reviewable and usable. It does not claim that the official applications are open source.
 
 ## Independent recovery
 
@@ -86,17 +86,22 @@ Recovery does not require:
 
 Protect recovery still requires the correct 24-word recovery phrase. Split fragments contain unencrypted file data and must be stored accordingly.
 
+To recover without the YourKeep apps, use [`yourkeep-recover`](recover/README.md):
+
+```sh
+yourkeep-recover inspect /path/to/fragments
+yourkeep-recover recover /path/to/fragments
+```
+
 ## Repository contents
 
 ```text
 protocol/       normative specification, compatibility, and versioning
 docs/           design, security model, threat model, glossary, and FAQ
-test-vectors/   published interoperability fixture
-prompts/        optional implementation aids; not normative
-examples/       reserved placeholders; no implementations are published here yet
+test-vectors/   interoperability fixtures (JSON)
+recover/        yourkeep-recover: independent recovery tool (Rust)
+examples/       reserved placeholders for other languages
 ```
-
-The files under `prompts/` are optional aids. They are not part of the protocol, are not evidence of conformance, and must not replace review of the specification and published test data.
 
 ## Status
 
